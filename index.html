@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffc8dd">
+<title>Para Angela</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Pacifico&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --morado:#8a4fbf; --morado-osc:#5e3487; --rosa:#f59ab8; --rosa-osc:#d9668f; --lila:#f1e6fb;
+    --tinta:#3e3150; --gris:#8e86a0; --linea:#eee3f6;
+    --cuerpo:"Nunito", -apple-system, "Segoe UI", system-ui, sans-serif;
+    --titulo:"Pacifico", "Segoe Script", cursive;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{min-height:100vh; font-family:var(--cuerpo); color:var(--tinta); overflow-x:hidden;
+    background:linear-gradient(180deg,#ffc8dd 0%,#ffb0d0 18%,#f39ccd 36%,#d99be6 58%,#b07ee0 78%,#8650cf 100%);
+    background-color:#8650cf}
+  body.cerrado{overflow:hidden}
+
+  /* ---------- fondo ---------- */
+  .fondo{position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden}
+  .nube{position:absolute; background:#fff; border-radius:999px; opacity:.7; animation:deriva linear infinite}
+  .nube::before,.nube::after{content:""; position:absolute; background:#fff; border-radius:50%}
+  .nube::before{width:55%; height:160%; left:12%; bottom:20%}
+  .nube::after{width:42%; height:130%; right:12%; bottom:25%}
+  @keyframes deriva{from{transform:translateX(-30vw)}to{transform:translateX(130vw)}}
+  .brillo{position:absolute; animation:titila ease-in-out infinite}
+  .brillo svg{width:100%; height:100%}
+  @keyframes titila{0%,100%{opacity:.15; transform:scale(.6) rotate(0)}50%{opacity:.9; transform:scale(1) rotate(45deg)}}
+  .corazoncito{position:absolute; bottom:-30px; width:16px; height:16px; opacity:.5; animation:sube linear infinite}
+  @keyframes sube{0%{transform:translateY(0)}50%{transform:translateY(-55vh) translateX(18px)}100%{transform:translateY(-112vh) translateX(-8px)}}
+
+  .peludito{display:block; width:100%; height:auto; overflow:visible}
+
+  /* ---------- portada ---------- */
+  .portada{position:fixed; inset:0; z-index:20; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:clamp(10px,2.4vh,22px); padding:24px; text-align:center; transition:opacity 1s ease, visibility 1s ease}
+  .portada.fuera{opacity:0; visibility:hidden}
+  .portada h1{font-family:var(--titulo); font-weight:400; color:#111; font-size:clamp(2.6rem,11vw,4.6rem); line-height:1.15;
+    text-shadow:3px 3px 0 #ff8fbf, 0 10px 26px rgba(255,111,168,.35)}
+  .portada .sub{color:#2a1f33; font-size:clamp(1rem,3.6vw,1.2rem); font-style:italic}
+  .escena{position:relative; width:min(320px,80vw)}
+  .escena .peludito{width:46%; margin:0 auto -14%; position:relative; z-index:2; animation:salta 3s ease-in-out infinite}
+  @keyframes salta{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+  .sobre{position:relative; display:block; width:100%; aspect-ratio:3/2; cursor:pointer; border:none; background:none; z-index:1;
+    filter:drop-shadow(0 16px 26px rgba(94,52,135,.25)); -webkit-tap-highlight-color:transparent}
+  .sobre:focus-visible{outline:3px dashed var(--rosa); outline-offset:10px; border-radius:10px}
+  .sobre .cuerpo{position:absolute; inset:0; background:linear-gradient(160deg,#ffe3ee,#f7c7da); border-radius:12px}
+  .sobre .lado{position:absolute; inset:0; border-radius:12px; background:#f6bfd4; clip-path:polygon(0 0,48% 54%,0 100%,100% 100%,52% 54%,100% 0)}
+  .sobre .baja{position:absolute; inset:0; border-radius:12px; background:linear-gradient(180deg,#f9cfe0,#f1b2ca); clip-path:polygon(0 100%,50% 46%,100% 100%)}
+  .sobre .solapa{position:absolute; left:0; right:0; top:0; height:58%; transform-origin:top center;
+    background:linear-gradient(180deg,#fbd9e6,#efaecb); clip-path:polygon(0 0,100% 0,50% 100%); transition:transform .9s cubic-bezier(.6,.1,.3,1)}
+  .sobre.abierto .solapa{transform:rotateX(180deg)}
+  .sello{position:absolute; left:50%; top:54%; width:48px; height:48px; transform:translate(-50%,-50%); border-radius:50%;
+    background:radial-gradient(circle at 35% 35%,#3a3a3a,#0d0d0d); box-shadow:0 2px 8px rgba(0,0,0,.4); display:grid; place-items:center;
+    transition:opacity .4s, transform .4s}
+  .sobre.abierto .sello{opacity:0; transform:translate(-50%,-50%) scale(.5)}
+  .sello svg{width:22px; height:22px; fill:#fff}
+  .toca{color:#111; font-weight:700; font-size:.85rem; letter-spacing:.2em; text-transform:uppercase; opacity:.7; animation:respira 2.4s ease-in-out infinite}
+  @keyframes respira{0%,100%{opacity:.35}50%{opacity:.85}}
+
+  /* ---------- ventana de chat ---------- */
+  .chat-app{position:relative; z-index:2; width:100%; max-width:520px; margin:0 auto; min-height:100vh; background:rgba(255,255,255,.18);
+    display:flex; flex-direction:column; opacity:0; transform:translateY(24px); transition:opacity 1.1s ease .2s, transform 1.1s ease .2s}
+  .chat-app.visible{opacity:1; transform:none}
+  @media (min-width:600px){
+    .chat-app{margin:28px auto; min-height:calc(100vh - 56px); border-radius:34px; overflow:hidden;
+      box-shadow:0 30px 70px rgba(40,10,60,.28), 0 0 0 3px #111; overflow:visible}
+  }
+  .cabecera{position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:12px; padding:12px 16px;
+    padding-top:calc(12px + env(safe-area-inset-top)); background:#111; color:#fff}
+  @media (min-width:600px){ .cabecera{border-radius:31px 31px 0 0} }
+  .cabecera .flecha{width:22px; height:22px; flex:none; stroke:#fff; fill:none; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round}
+  .avatar{width:44px; height:44px; flex:none; border-radius:50%; padding:2.5px; background:linear-gradient(45deg,#ff6fa8,#c45bd0,#7a3fd0)}
+  .avatar .in{width:100%; height:100%; border-radius:50%; background:#fff; padding:2px; overflow:hidden}
+  .avatar .in svg{width:100%; height:100%; transform:scale(1.35) translateY(8%)}
+  .quien h1{font-size:1.05rem; font-weight:800; line-height:1.1}
+  .quien small{color:#cfc6d8; font-size:.8rem}
+  .cabecera .iconos{margin-left:auto; display:flex; gap:16px}
+  .cabecera .iconos svg{width:24px; height:24px; stroke:#fff; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+
+  .perfil{display:flex; flex-direction:column; align-items:center; text-align:center; gap:6px; padding:28px 20px 10px}
+  .perfil .avatar{width:96px; height:96px; padding:4px}
+  .perfil h2{font-size:1.25rem; font-weight:800; margin-top:4px; color:#111}
+  .perfil p{color:#2a1f33; font-size:.9rem}
+
+  .mensajes{flex:1; display:flex; flex-direction:column; gap:4px; padding:8px 12px 26px}
+  .sep{align-self:center; margin:22px 0 10px; color:#111; font-size:.78rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; text-align:center}
+  .sep b{display:block; width:max-content; margin:4px auto 0; font-family:var(--titulo); font-weight:400; text-transform:none; letter-spacing:0; color:#fff; background:#111;
+    font-size:1.05rem; padding:3px 16px 6px; border-radius:999px; box-shadow:0 4px 12px rgba(0,0,0,.18)}
+
+  .fila{display:flex; flex-direction:column; align-items:flex-end; opacity:0; transform:translateY(14px) scale(.98); transition:opacity .55s ease, transform .55s ease}
+  .fila.ver{opacity:1; transform:none}
+  .fila.ella{align-items:flex-start}
+  .burbuja{max-width:78%; padding:10px 15px; border-radius:22px; font-size:clamp(1rem,.5vw + .9rem,1.08rem); line-height:1.45; word-wrap:break-word;
+    color:#fff; border-bottom-right-radius:8px; background:#e85fa8}
+  .ella .burbuja{color:#111; background:#fff; border:2px solid #111; border-bottom-right-radius:22px; border-bottom-left-radius:8px}
+  .burbuja.grande{font-family:var(--titulo); font-size:clamp(1.35rem,5vw,1.7rem); line-height:1.35; padding:12px 18px; border:2px solid #111; box-shadow:4px 4px 0 #111; margin:4px 4px 6px 0}
+  .burbuja .marca{background:#111; color:#fff; border-radius:6px; padding:0 5px; font-weight:700; -webkit-box-decoration-break:clone; box-decoration-break:clone}
+  .burbuja .mayus{text-transform:uppercase; font-weight:800; letter-spacing:.05em}
+  .etiqueta-msg{font-size:.75rem; font-weight:800; color:#111; letter-spacing:.06em; text-transform:uppercase; margin:6px 6px 3px}
+  .respuesta{max-width:72%; margin:8px 6px -10px 0; padding:9px 14px 18px; border-radius:18px; background:rgba(255,255,255,.78); color:#2a1f33;
+    font-size:.92rem; line-height:1.4; border-left:4px solid #111}
+  .respuesta .de{display:block; font-size:.72rem; font-weight:800; text-transform:uppercase; letter-spacing:.06em; margin-bottom:3px; color:#111}
+  .recuerdo{align-self:stretch; margin:10px 4px; padding:12px 12px 14px; border:2px dashed #111; border-radius:22px; background:rgba(255,255,255,.5);
+    display:flex; flex-direction:column; gap:6px}
+  .recuerdo .titulo-rec{align-self:center; font-size:.75rem; font-weight:800; color:#111; letter-spacing:.08em; text-transform:uppercase}
+  .recuerdo .fila{opacity:1; transform:none}
+  .sticker{width:clamp(110px,30vw,140px); background:none!important; padding:0}
+  .nervios{display:flex; align-items:center; gap:12px; padding:6px 4px}
+  .telefono{width:34px; height:56px; transform:rotate(180deg); animation:tiembla 2.8s ease-in-out infinite}
+  @keyframes tiembla{0%,86%,100%{transform:rotate(180deg)}88%{transform:rotate(176deg)}90%{transform:rotate(184deg)}92%{transform:rotate(177deg)}94%{transform:rotate(182deg)}}
+  .corazon-mil{width:38px; height:38px; fill:#e86a95; animation:mil .55s ease-in-out infinite; filter:drop-shadow(0 0 10px rgba(232,106,149,.45))}
+  @keyframes mil{0%,100%{transform:scale(1)}30%{transform:scale(1.22)}60%{transform:scale(1.05)}}
+  .estado{align-self:flex-end; color:#111; font-weight:700; font-size:.78rem; margin:4px 8px 0}
+
+  .barra{position:sticky; bottom:0; z-index:5; padding:10px 12px calc(10px + env(safe-area-inset-bottom)); background:transparent}
+  .barra .caja{display:flex; align-items:center; gap:10px; border-radius:999px; padding:7px 9px 7px 7px; background:#111; box-shadow:0 8px 20px rgba(0,0,0,.25)}
+  .barra .cam{width:34px; height:34px; border-radius:50%; background:linear-gradient(45deg,#ff6fa8,#7a3fd0); display:grid; place-items:center; flex:none}
+  .barra .cam svg{width:18px; height:18px; stroke:#fff; fill:none; stroke-width:2.2}
+  .barra span{color:#bdb3c8; font-size:.95rem; flex:1}
+  .barra .ico{width:22px; height:22px; stroke:#fff; fill:none; stroke-width:2; opacity:.9}
+
+  /* ---------- botón de corazón y lluvia de corazones ---------- */
+  .btn-corazon{flex:none; border:0; background:none; padding:6px; margin:-6px; cursor:pointer; display:grid; place-items:center;
+    border-radius:50%; -webkit-tap-highlight-color:transparent}
+  .btn-corazon:focus-visible{outline:2px solid #ff8fbf; outline-offset:2px}
+  .btn-corazon .ico{width:26px; height:26px; transition:fill .2s, stroke .2s}
+  .btn-corazon.lleno .ico{fill:#ff6fa8; stroke:#ff6fa8; opacity:1; animation:pum .45s ease}
+  @keyframes pum{0%{transform:scale(1)}35%{transform:scale(1.45)}65%{transform:scale(.9)}100%{transform:scale(1)}}
+  .lluvia{position:fixed; inset:0; pointer-events:none; z-index:40; overflow:hidden}
+  .vuela{position:absolute; left:0; top:0; will-change:transform,opacity; opacity:0;
+    animation:vuela var(--dur) cubic-bezier(.18,.7,.32,1) var(--delay) forwards}
+  .vuela svg{display:block; width:100%; height:100%; filter:drop-shadow(0 2px 4px rgba(0,0,0,.18))}
+  .vuela.texto{font-family:var(--cuerpo); font-weight:800; white-space:nowrap; line-height:1;
+    text-shadow:0 0 6px #fff, 0 0 2px #fff}
+  @keyframes vuela{
+    0%{transform:translate(var(--x0),var(--y0)) scale(.2) rotate(0deg); opacity:0}
+    12%{opacity:1}
+    75%{opacity:1}
+    100%{transform:translate(calc(var(--x0) + var(--dx)),calc(var(--y0) + var(--dy))) scale(var(--s)) rotate(var(--r)); opacity:0}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none!important; transition:none!important}
+    .chat-app,.fila{opacity:1!important; transform:none!important}
+  }
+</style>
+</head>
+<body class="cerrado">
+
+<!-- Mascota original (perrito-nube), dibujo propio -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="cara-base" viewBox="0 0 200 200">
+      <ellipse cx="100" cy="186" rx="52" ry="7" fill="#c9a9e6" opacity=".35"/>
+      <ellipse cx="78" cy="172" rx="16" ry="10" fill="#fff" stroke="#e5d2f1" stroke-width="3"/>
+      <ellipse cx="122" cy="172" rx="16" ry="10" fill="#fff" stroke="#e5d2f1" stroke-width="3"/>
+      <ellipse cx="100" cy="140" rx="48" ry="38" fill="#fff" stroke="#e5d2f1" stroke-width="3"/>
+      <g transform="rotate(-28 48 66)"><ellipse cx="48" cy="66" rx="20" ry="30" fill="#fff" stroke="#e5d2f1" stroke-width="3"/><ellipse cx="48" cy="70" rx="10" ry="18" fill="#ffc7da"/></g>
+      <g transform="rotate(28 152 66)"><ellipse cx="152" cy="66" rx="20" ry="30" fill="#fff" stroke="#e5d2f1" stroke-width="3"/><ellipse cx="152" cy="70" rx="10" ry="18" fill="#ffc7da"/></g>
+      <ellipse cx="100" cy="88" rx="62" ry="50" fill="#fff" stroke="#e5d2f1" stroke-width="3"/>
+      <circle cx="82" cy="46" r="9" fill="#fff"/><circle cx="100" cy="40" r="11" fill="#fff"/><circle cx="118" cy="46" r="9" fill="#fff"/>
+      <ellipse cx="64" cy="104" rx="11" ry="6.5" fill="#ffb3cb" opacity=".85"/>
+      <ellipse cx="136" cy="104" rx="11" ry="6.5" fill="#ffb3cb" opacity=".85"/>
+    </symbol>
+    <symbol id="peludito-corazon" viewBox="0 0 200 200">
+      <use href="#cara-base"/>
+      <ellipse cx="80" cy="90" rx="7" ry="9" fill="#4a3a5c"/><circle cx="82.5" cy="86.5" r="2.6" fill="#fff"/>
+      <ellipse cx="120" cy="90" rx="7" ry="9" fill="#4a3a5c"/><circle cx="122.5" cy="86.5" r="2.6" fill="#fff"/>
+      <path d="M93 104 q7 7 14 0" fill="none" stroke="#4a3a5c" stroke-width="3" stroke-linecap="round"/>
+      <path d="M100 162 C88 152 76 145 76 134 C76 126 82 121 89 121 C94 121 98 124 100 128 C102 124 106 121 111 121 C118 121 124 126 124 134 C124 145 112 152 100 162Z" fill="#f59ab8" stroke="#d9668f" stroke-width="2.5"/>
+      <ellipse cx="76" cy="138" rx="11" ry="9" fill="#fff" stroke="#e5d2f1" stroke-width="2.5"/>
+      <ellipse cx="124" cy="138" rx="11" ry="9" fill="#fff" stroke="#e5d2f1" stroke-width="2.5"/>
+    </symbol>
+    <symbol id="peludito-mira" viewBox="0 0 200 200">
+      <use href="#cara-base"/>
+      <ellipse cx="80" cy="90" rx="7" ry="9" fill="#4a3a5c"/><circle cx="82.5" cy="86.5" r="2.6" fill="#fff"/>
+      <ellipse cx="120" cy="90" rx="7" ry="9" fill="#4a3a5c"/><circle cx="122.5" cy="86.5" r="2.6" fill="#fff"/>
+      <path d="M95 105 q5 4 10 0" fill="none" stroke="#4a3a5c" stroke-width="3" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="ico-corazon" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.1C.9 8.6 3 5 6.6 5c2 0 3.4 1.1 4.2 2.3h2.4C14 6.1 15.4 5 17.4 5 21 5 23.1 8.6 21.6 11.9 19.5 16.4 12 21 12 21z"/></symbol>
+    <symbol id="ico-brillo" viewBox="0 0 24 24"><path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0Z"/></symbol>
+  </defs>
+</svg>
+
+<div class="fondo" aria-hidden="true" id="fondo"></div>
+
+<div class="portada" id="portada">
+  <h1>Para ti, Angela</h1>
+  <p class="sub">tienes mensajes nuevos</p>
+  <div class="escena">
+    <svg class="peludito" viewBox="0 0 200 200" aria-hidden="true"><use href="#peludito-corazon"/></svg>
+    <button class="sobre" id="sobre" aria-label="Abrir los mensajes">
+      <span class="cuerpo"></span><span class="lado"></span><span class="baja"></span><span class="solapa"></span>
+      <span class="sello"><svg viewBox="0 0 24 24"><use href="#ico-corazon"/></svg></span>
+    </button>
+  </div>
+  <span class="toca">toca el sobre</span>
+</div>
+
+<div class="chat-app" id="app" aria-hidden="true">
+  <header class="cabecera">
+    <svg class="flecha" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    <div class="avatar"><div class="in"><svg viewBox="0 0 200 200"><use href="#peludito-mira"/></svg></div></div>
+    <div class="quien"><h1>Angela</h1><small>Panetón 🤍</small></div>
+    <div class="iconos" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>
+      <svg viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-4v12l-6-4z"/></svg>
+    </div>
+  </header>
+
+  <div class="perfil">
+    <div class="avatar"><div class="in"><svg viewBox="0 0 200 200"><use href="#peludito-corazon"/></svg></div></div>
+    <h2>Angela</h2>
+    <p>Mensajes que escribí con todo el corazón</p>
+  </div>
+
+  <div class="mensajes" id="mensajes"></div>
+
+  <div class="barra">
+    <div class="caja">
+      <div class="cam" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></div>
+      <span aria-hidden="true">Mensaje...</span>
+      <button class="btn-corazon" id="btnCorazon" type="button" aria-label="Mandar corazones">
+        <svg class="ico" viewBox="0 0 24 24"><use href="#ico-corazon"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  // ---------- mensajes (texto tal cual, solo ortografía corregida) ----------
+  // y: mío (derecha) · g: mío grande · sep: separador · resp: respuesta con cita · rec: recuerdo · sticker · nervios · etq: etiqueta
+  var M = [
+    ['sep', 'Hoy', 'Hola'],
+    ['y', 'Hola, Panetón, o bueno, Angela,'],
+    ['y', 'quiero sincerarme ante ti y expresar lo que he estado pensando y sintiendo.'],
+
+    ['sep', '', 'Lo que siento'],
+    ['etq', '☀ Felicidad'],
+    ['y', 'Lo primero es felicidad por saber que estás bien, que estás feliz, que estás avanzando;'],
+    ['etq', '☁ Tristeza'],
+    ['y', 'lo segundo es tristeza, tristeza de no poder compartir más actividades contigo, jugar contigo, verte, escucharte, saber de ti a cada segundo'],
+    ['etq', '∞ Negación'],
+    ['y', 'y, por último, es una especie de negación, una negación que va día con día, en la cual no puedo superarte, avanzar y poder dejar de pensar en ti.'],
+    ['y', 'Me distraigo: tarea, clases, salir, convivir más y eso, pero al final es lo mismo, no poder olvidarte.'],
+    ['g', 'Te extraño, Angela, como no tienes idea'],
+
+    ['sep', '', 'Mis miedos'],
+    ['y', 'Tengo miedo de llegar a abrumarte con esta tristeza, el siempre decir te extraño y que te llegue a ser pesado, cansado, abrumante, incluso molesto, me da miedo.'],
+    ['y', 'Otra cosa que me da miedo es que ya el hablar conmigo te resulte un problema.'],
+    ['y', 'Estás avanzando, te estás distrayendo, estás ya saliendo adelante y me da miedo que el hecho de volver a hablar conmigo lo sientas como un retroceso y una especie de volver a lo mismo.'],
+    ['y', '<span class="marca">No quiero que sientas eso.</span>'],
+
+    ['sep', '', 'Estos dos meses'],
+    ['y', 'Me dijiste que hay cosas que no puedes simplemente olvidar atrás y dejarlas, y la verdad me entristece mucho eso.'],
+    ['y', 'Honestamente, me entristece porque, honestamente, en estos 2 meses, desde que acabamos a finales de septiembre, no he parado de pensar en ti, en volver, en estar juntos, en volver a compartir y soñar juntos, en todo eso.'],
+
+    ['sep', '', 'Mis dos mitades'],
+    ['resp', 'Una parte de mí dice:', '“No la distraigas, esta está avanzando, está superando la situación y vienes a molestarla, a interrumpir su proceso. No la estorbes. Además, estás a distancia, estás trabajando, estás en el gym; el tiempo conmigo será muy reducido y habrá problemas por falta de coordinación, será muy difícil y puede que al final resulte mucho peor”,', 'pero la otra mitad de mí simplemente suplica con estar contigo.'],
+
+    ['sep', '', 'Lo que de verdad extraño'],
+    ['y', 'He platicado mucho sobre este proceso, tratando de sacarlo y platicarlo y expresarme y soltarme.'],
+    ['resp', 'Una vez me dijeron:', '“Tú la extrañas a ella o el sentimiento que ella te hacía sentir”', 'y me quedé pensando varios días lo mismo y llegué a la conclusión de que <span class="marca">te extraño a ti</span>.'],
+    ['y', 'Sí, extraño las actividades, ver Glee, Game of Thrones, películas, algunas feas y otras buenísimas, pero no es lo que extraño;'],
+    ['y', 'extraño tu compañía, tu opinión y tu pensamiento, tus sentimientos, tus palabras, tus detalles, tus actitudes, tu forma de ser, la forma en la que simplemente eres tú.'],
+    ['g', 'Extraño lo que tú emanas, no extraño algo que ya no está; extraño a la persona que genera eso.'],
+
+    ['sep', '', 'Aún te amo'],
+    ['y', 'Es una situación complicada, incluso una de no retorno, pero realmente quiero decirte que te extraño;'],
+    ['g', 'aún te amo con todo lo que soy.'],
+    ['y', 'No he podido borrar lo que siento por ti; no se hace de la noche a la mañana, está claro, pero el simple hecho de hacer las cosas de día y de noche, extrañarte, no desaparece (ahora entiendo a la gente que se emborracha para no pensar en eso).'],
+
+    ['sep', '', 'La pregunta'],
+    ['y', 'Llega la pregunta por la cual hice todo esto:'],
+    ['g', '¿Se podrá volver?'],
+    ['y', 'La verdad es que me pongo en ambas situaciones y, la verdad, sí está complicada la situación, por lo ya dicho y, claro, por lo más importante: por el cómo te sientes y, bueno, si es que aún sientes ya algo por mí.'],
+    ['y', 'Si ya no es así, pues honestamente me arrepentiré por mucho, mucho tiempo el haber fracasado en lo que se tuvo.'],
+    ['y', 'Y si sí, tampoco espero que, de un momento a otro, ¡bum!, de la nada ya de vuelta, jaja, sería un error fatal.'],
+    ['y', 'Simplemente, si es un sí, es la oportunidad o el permiso de seguir en contacto contigo, recobrar cercanía y constancia, volver a compartir y así.'],
+    ['y', 'No pido que, de un momento a otro, sí o sí, en una semana y como si nada… Tranquila, aprendo de mis errores, y de todo el error que fui en ese tiempo, en estos 2 meses aprendí.'],
+
+    ['sep', '', 'Mi parte necia'],
+    ['y', 'Y la verdad es que, honestamente, quizá es para autosabotearme, pero una parte de mí, necia, dice:'],
+    ['resp', 'Mi parte necia:', '“Voy a ir a Perú sí o sí, y sí o sí estaré con ella”.', 'Negación y autosabotaje para sobrellevarlo, pero honestamente me hace mal eso: hacerme ideas sin que sepas nada y eso.'],
+    ['y', '<span class="marca">Estar 2 meses sin ti fue tortura, la verdad.</span>'],
+    ['y', 'Ni las actividades, ni las amistades, ni nada pueden simplemente superar o ayudar a aliviar lo que siento por ti y que piense en ti.'],
+    ['y', 'Honestamente, no sé mucho de cómo lo estés sobrellevando. Supongo que igual de fatal, igual de complicado y triste.'],
+
+    ['sep', '', 'Lo que recuerdo cada noche'],
+    ['y', 'Algo que siempre recuerdo cada noche es cuando a veces me decías:'],
+    ['rec', 'Tú me olvidarás y me superarás rápido.', 'Lo dudo mucho.'],
+    ['y', 'Y ahora, en el presente, me río y digo en mi mente: <span class="marca">“Ves, te lo dije”.</span>'],
+    ['g', 'Te quiero, Angela.'],
+    ['g', 'Te amo, Angela.'],
+    ['g', 'Te extraño, Angela.'],
+
+    ['sep', '', 'Lo que te pido'],
+    ['y', 'No te pido volver de un momento a otro, pero sí te pido que, si aceptas, o si quieres, o si pensabas lo mismo…'],
+    ['y', 'si aceptas, <span class="marca">permíteme primero recuperar la cercanía y hacer las cosas bien.</span>'],
+    ['y', 'Genuinamente eres todo lo que yo quiero y busco.'],
+    ['y', 'Y si tengo que esperar años para que al final sea un sí, mientras al final sea un sí, sabes que lo esperaré sin duda.'],
+    ['g', 'Prefiero esperar años por un sí a pasar años preguntándome qué hubiera pasado si no escribo esto, si no digo esto. Peor aún, años sin ti.'],
+
+    ['sep', '', 'Por qué te lo digo ahora'],
+    ['y', 'Una característica de mi familia, que lo vivieron y lo viven, es que se enamoraron perdidamente.'],
+    ['y', 'Mi mamá es un ejemplo; el hermano de mi mamá, mi papá, mis tíos y primos se enamoraron perdidamente de alguien, y aun pasando 25 años, como en el caso de mi mamá, aún llora por esa persona que dejó ir, por el pensamiento de «lo superaré» y aceptar dejar ir.'],
+    ['y', 'Y verlo en carne propia me da miedo a terminar así.'],
+    ['y', 'Por eso, honestamente, te pido de manera sincera y honesta: <span class="marca">por favor, acepta esta carta digital y no lo tomes como algo pesado, algo molestoso ni algo frustrante.</span>'],
+    ['y', 'Pero no quiero pasar unos 25 años de mi vida pensando en ti y extrañándote.'],
+    ['y', 'Algo que siento por ti y no he sentido en ninguna, <span class="mayus">ninguna</span> relación pasada es que <span class="marca">te extraño a ti</span>.'],
+    ['y', 'En las anteriores relaciones extrañaba lo que me hacía sentir, pero contigo es completamente distinto.'],
+
+    ['sep', '', 'Mientras te lo mando'],
+    ['y', 'Tengo miedo al mandarte esto, porque puedo recibir un rechazo total, o quizá no.'],
+    ['y', 'Al mandar esto, seguramente tendré el teléfono volteado para no ver tu respuesta, nervioso, con el corazón a mil.'],
+    ['nervios'],
+
+    ['sep', '', 'Una cosa más'],
+    ['y', 'Quise hacer una canción, pero, jajaja, no sabía ni por dónde empezar, y la verdad dije: «Bueno, no quería hacer algo mal; mejor le entrego algo que puedo hacer bien, en el cual me puedo expresar mejor y con las palabras que siento en este momento al escribirte».'],
+    ['y', 'Perdón por la enorme cantidad de texto, pero, como comprenderás, es una situación, al menos para mí, en donde es <span class="marca">«habla ahora o calla para siempre»</span>.'],
+    ['y', 'Te lo ruego, por favor.'],
+    ['g', 'Te amo mucho'],
+    ['y', 'Es mi «última bala» y quiero apuntar bien, jajaja.'],
+    ['sticker'],
+    ['estado', 'Enviado']
+  ];
+
+  var cont = document.getElementById('mensajes');
+  function fila(cls){ var f = document.createElement('div'); f.className = 'fila' + (cls ? ' ' + cls : ''); cont.appendChild(f); return f; }
+  M.forEach(function(m){
+    var t = m[0], f, b;
+    if (t === 'sep'){
+      var s = document.createElement('div'); s.className = 'sep';
+      s.innerHTML = (m[1] ? m[1] : '') + '<b>' + m[2] + '</b>'; cont.appendChild(s);
+    } else if (t === 'y' || t === 'g'){
+      f = fila(); b = document.createElement('div'); b.className = 'burbuja' + (t === 'g' ? ' grande' : ''); b.innerHTML = m[1]; f.appendChild(b);
+    } else if (t === 'etq'){
+      f = fila(); var e = document.createElement('div'); e.className = 'etiqueta-msg'; e.textContent = m[1]; f.appendChild(e);
+    } else if (t === 'resp'){
+      f = fila();
+      var r = document.createElement('div'); r.className = 'respuesta'; r.innerHTML = '<span class="de">' + m[1] + '</span>' + m[2]; f.appendChild(r);
+      b = document.createElement('div'); b.className = 'burbuja'; b.innerHTML = m[3]; f.appendChild(b);
+    } else if (t === 'rec'){
+      var rc = document.createElement('div'); rc.className = 'recuerdo fila';
+      rc.innerHTML = '<span class="titulo-rec">un recuerdo</span>' +
+        '<div class="fila ella"><div class="burbuja">' + m[1] + '</div></div>' +
+        '<div class="fila"><div class="burbuja">' + m[2] + '</div></div>';
+      cont.appendChild(rc);
+    } else if (t === 'nervios'){
+      f = fila(); f.innerHTML = '<div class="nervios" aria-hidden="true">' +
+        '<svg class="telefono" viewBox="0 0 60 100"><rect x="4" y="4" width="52" height="92" rx="10" fill="#5e3487"/><rect x="10" y="14" width="40" height="70" rx="4" fill="#3f2460"/><circle cx="30" cy="90" r="3" fill="#cfb2ee"/></svg>' +
+        '<svg class="corazon-mil" viewBox="0 0 24 24"><use href="#ico-corazon"/></svg></div>';
+    } else if (t === 'sticker'){
+      f = fila(); f.innerHTML = '<svg class="peludito sticker" viewBox="0 0 200 200" aria-label="sticker de un perrito con un corazón"><use href="#peludito-corazon"/></svg>';
+    } else if (t === 'estado'){
+      var es = document.createElement('div'); es.className = 'estado fila'; es.textContent = m[1]; cont.appendChild(es);
+    }
+  });
+
+  // ---------- degradado por posición: las primeras rosas, las últimas moradas ----------
+  var burbujas = Array.prototype.slice.call(document.querySelectorAll('.mensajes .burbuja')).filter(function(b){
+    return !b.closest('.ella') && !b.classList.contains('sticker');
+  });
+  burbujas.forEach(function(b, i){
+    var t = burbujas.length > 1 ? i / (burbujas.length - 1) : 0;
+    var h = 338 - 70 * t, s = 82 - 6 * t, l = 62 - 12 * t;            // rosa (338°) -> morado (268°)
+    b.style.background = 'linear-gradient(135deg, hsl(' + (h + 8) + ',' + s + '%,' + (l + 6) + '%), hsl(' + (h - 8) + ',' + s + '%,' + (l - 4) + '%))';
+  });
+
+  // ---------- decoración del fondo ----------
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var fondo = document.getElementById('fondo'), movil = innerWidth < 600;
+  if (!reduce){
+    for (var i = 0; i < (movil ? 4 : 6); i++){
+      var n = document.createElement('span'); n.className = 'nube';
+      var w = 90 + Math.random()*120; n.style.width = w + 'px'; n.style.height = (w*.32) + 'px';
+      n.style.top = (5 + Math.random()*80) + 'vh'; n.style.animationDuration = (50 + Math.random()*40) + 's'; n.style.animationDelay = (-Math.random()*80) + 's';
+      fondo.appendChild(n);
+    }
+    var cols = ['#111111', '#ffffff', '#ff8fbf', '#111111', '#c99bf0'];
+    for (var j = 0; j < (movil ? 12 : 22); j++){
+      var b2 = document.createElement('span'); b2.className = 'brillo';
+      b2.style.left = (Math.random()*100) + 'vw'; b2.style.top = (Math.random()*100) + 'vh';
+      b2.style.animationDuration = (2.5 + Math.random()*3) + 's'; b2.style.animationDelay = (-Math.random()*5) + 's';
+      var sz = 8 + Math.random()*10; b2.style.width = b2.style.height = sz + 'px';
+      b2.innerHTML = '<svg viewBox="0 0 24 24" fill="' + cols[j % cols.length] + '"><use href="#ico-brillo"/></svg>';
+      fondo.appendChild(b2);
+    }
+    for (var k = 0; k < (movil ? 6 : 10); k++){
+      var c = document.createElement('span'); c.className = 'corazoncito';
+      c.style.left = (Math.random()*100) + 'vw'; c.style.animationDuration = (14 + Math.random()*10) + 's'; c.style.animationDelay = (-Math.random()*24) + 's';
+      c.innerHTML = '<svg viewBox="0 0 24 24" fill="' + (k % 2 ? '#f59ab8' : '#c99bf0') + '"><use href="#ico-corazon"/></svg>';
+      fondo.appendChild(c);
+    }
+  }
+
+  // ---------- aparecer mensajes al bajar ----------
+  var filas = Array.prototype.slice.call(document.querySelectorAll('.mensajes > .fila, .mensajes > .recuerdo, .mensajes > .estado'));
+  function revisar(){
+    var limite = innerHeight * 0.92;
+    for (var i = 0; i < filas.length; i++){
+      var f = filas[i];
+      if (!f.classList.contains('ver') && f.getBoundingClientRect().top < limite) f.classList.add('ver');
+    }
+  }
+  addEventListener('scroll', revisar, {passive:true});
+  addEventListener('resize', revisar);
+
+  // ---------- abrir ----------
+  var sobre = document.getElementById('sobre'), portada = document.getElementById('portada'), app = document.getElementById('app');
+  sobre.addEventListener('click', function(){
+    if (sobre.classList.contains('abierto')) return;
+    sobre.classList.add('abierto');
+    setTimeout(function(){
+      portada.classList.add('fuera');
+      document.body.classList.remove('cerrado');
+      app.classList.add('visible'); app.removeAttribute('aria-hidden');
+      window.scrollTo(0, 0);
+      setTimeout(revisar, 250);
+    }, reduce ? 0 : 900);
+  });
+  // ---------- botón de corazón: llena la pantalla de corazones y "<3" ----------
+  var btn = document.getElementById('btnCorazon');
+  var lluvia = document.createElement('div'); lluvia.className = 'lluvia'; lluvia.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(lluvia);
+  var COLORES = ['#ff6fa8', '#ff8fbf', '#f472b6', '#e85fa8', '#c45bd0', '#a35ce0', '#7a3fd0', '#111111', '#ffffff'];
+  function rnd(a, b){ return a + Math.random() * (b - a); }
+  function soltar(){
+    var r = btn.getBoundingClientRect(), ox = r.left + r.width / 2, oy = r.top + r.height / 2;
+    var W = innerWidth, H = innerHeight, total = reduce ? 14 : (W < 600 ? 72 : 96);
+    if (lluvia.childElementCount > 220) return;
+    for (var i = 0; i < total; i++){
+      var esTexto = i % 6 === 0, el = document.createElement('span'), tam = esTexto ? rnd(20, 36) : rnd(18, 56);
+      el.className = 'vuela' + (esTexto ? ' texto' : '');
+      // algunos salen del botón y otros caen desde arriba, para cubrir toda la pantalla
+      var desdeArriba = Math.random() < .5;
+      var x0 = desdeArriba ? rnd(0, W) : ox - tam / 2, y0 = desdeArriba ? -60 : oy - tam / 2;
+      el.style.setProperty('--x0', x0 + 'px');
+      el.style.setProperty('--y0', y0 + 'px');
+      el.style.setProperty('--dx', (desdeArriba ? rnd(-60, 60) : rnd(-W * .65, W * .15)) + 'px');
+      el.style.setProperty('--dy', (desdeArriba ? rnd(H * .6, H * 1.05) : -rnd(H * .45, H * 1.05)) + 'px');
+      el.style.setProperty('--s', rnd(.8, 1.5).toFixed(2));
+      el.style.setProperty('--r', rnd(-40, 40).toFixed(0) + 'deg');
+      el.style.setProperty('--dur', (reduce ? 1.2 : rnd(1.8, 3.2)).toFixed(2) + 's');
+      el.style.setProperty('--delay', (reduce ? 0 : rnd(0, .7)).toFixed(2) + 's');
+      var color = COLORES[Math.floor(Math.random() * COLORES.length)];
+      if (esTexto){
+        el.textContent = '<3';
+        el.style.fontSize = tam + 'px';
+        el.style.color = color === '#ffffff' ? '#111111' : color;
+      } else {
+        el.style.width = el.style.height = tam + 'px';
+        el.innerHTML = '<svg viewBox="0 0 24 24" fill="' + color + '"' + (color === '#ffffff' ? ' stroke="#111" stroke-width="1.4"' : '') + '><use href="#ico-corazon"/></svg>';
+      }
+      el.addEventListener('animationend', function(e){ e.currentTarget.remove(); });
+      lluvia.appendChild(el);
+    }
+    btn.classList.remove('lleno'); void btn.offsetWidth; btn.classList.add('lleno');
+    if (navigator.vibrate) { try { navigator.vibrate([18, 40, 18]); } catch (e) {} }
+  }
+  btn.addEventListener('click', soltar);
+
+  // atajo de revisión: index.html#abrir abre directo y muestra todo
+  if (location.hash === '#abrir' || location.hash === '#corazones'){
+    portada.classList.add('fuera'); document.body.classList.remove('cerrado');
+    app.classList.add('visible'); app.removeAttribute('aria-hidden');
+    filas.forEach(function(f){ f.classList.add('ver'); });
+    if (location.hash === '#corazones') setTimeout(soltar, 200);
+  }
+})();
+</script>
+</body>
+</html>
